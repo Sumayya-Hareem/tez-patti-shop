@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop all teas | Tez Patti</title>
+<meta name="description" content="Black, green, herbal and chai blends, plus teapots and gift sets. Filter by type, price and caffeine.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>Shop</nav>
+  <div class="pagehead"><h1 id="h1">All teas</h1><p id="lede">Loose leaf, blends and the gear to brew them. Prices shown are for the smallest tin.</p></div>
+
+  <div class="shop">
+    <button class="btn ghost filters-btn" type="button" id="fbtn" aria-expanded="false" aria-controls="filters">Filters</button>
+    <form class="filters" id="filters" novalidate aria-label="Filters">
+      <div class="f-block">
+        <label for="q">Search</label>
+        <input id="q" type="search" placeholder="Name, note or origin" autocomplete="off">
+      </div>
+      <fieldset class="f-block"><legend>Type</legend><div id="f-types"></div></fieldset>
+      <div class="f-block">
+        <label for="price">Up to <output id="price-out"></output></label>
+        <input id="price" type="range" min="1000" max="3400" step="50" value="3400">
+      </div>
+      <div class="f-block"><label class="check"><input type="checkbox" id="nocaf"><span>Caffeine-free only</span></label></div>
+      <button class="btn ghost block" type="button" id="reset">Clear filters</button>
+    </form>
+
+    <section aria-label="Products">
+      <div class="toolbar">
+        <p id="count" aria-live="polite"></p>
+        <div class="sort"><label for="sort">Sort by</label>
+          <select id="sort"><option value="feat">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="az">Name, A to Z</option></select></div>
+      </div>
+      <div class="grid shop-grid" id="grid"></div>
+      <div class="empty" id="empty" hidden><h2>No teas match that</h2><p>Try a wider price range or clear a filter.</p><button class="btn" type="button" id="empty-reset">Clear filters</button></div>
+    </section>
+  </div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$, $$=TP.$$;
+  var state={types:[],q:"",max:3400,nocaf:false,sort:"feat"};
+  var qs=new URLSearchParams(location.search);
+  if(qs.get("type")) state.types=qs.get("type").split(",").filter(function(t){return TP.cat(t);});
+  if(qs.get("q")) state.q=qs.get("q");
+  if(qs.get("sort")) state.sort=qs.get("sort");
+
+  $("#f-types").innerHTML=CATS.map(function(c){
+    var n=PRODUCTS.filter(function(p){return p.type===c.id;}).length;
+    return '<label class="check"><input type="checkbox" name="type" value="'+c.id+'"><span>'+c.name+' <small>('+n+')</small></span></label>';
+  }).join("");
+  function sync(){
+    $$('input[name="type"]').forEach(function(i){i.checked=state.types.indexOf(i.value)>=0;});
+    $("#q").value=state.q; $("#price").value=state.max; $("#nocaf").checked=state.nocaf; $("#sort").value=state.sort;
+  }
+  function eff(p){return TP.priceOf(p,"100");}
+  function render(){
+    var q=state.q.trim().toLowerCase();
+    var list=PRODUCTS.filter(function(p){
+      if(state.types.length&&state.types.indexOf(p.type)<0) return false;
+      if(state.nocaf&&p.caffeine!=="None"&&!p.gear) return false;
+      if(state.nocaf&&p.gear) return false;
+      if(p.price>state.max) return false;
+      if(q){ var hay=(p.name+" "+p.origin+" "+p.notes.join(" ")+" "+p.short).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+    var s=state.sort;
+    if(s==="lo") list.sort(function(a,b){return a.price-b.price;});
+    if(s==="hi") list.sort(function(a,b){return b.price-a.price;});
+    if(s==="az") list.sort(function(a,b){return a.name.localeCompare(b.name);});
+    $("#grid").innerHTML=list.map(TP.card).join("");
+    $("#grid").hidden=!list.length; $("#empty").hidden=!!list.length;
+    $("#count").textContent=list.length+(list.length===1?" product":" products");
+    $("#price-out").textContent=TP.fmt(state.max);
+    var one=state.types.length===1?TP.cat(state.types[0]):null;
+    $("#h1").textContent=one?one.name:"All teas";
+    $("#lede").textContent=one?one.line:"Loose leaf, blends and the gear to brew them. Prices shown are for the smallest tin.";
+    document.title=(one?one.name:"Shop all teas")+" | Tez Patti";
+    var p=new URLSearchParams(); if(state.types.length) p.set("type",state.types.join(",")); if(q) p.set("q",state.q.trim()); if(s!=="feat") p.set("sort",s);
+    history.replaceState(null,"",location.pathname+(p.toString()?"?"+p:""));
+  }
+  $("#filters").addEventListener("input",function(e){
+    var t=e.target;
+    if(t.name==="type") state.types=$$('input[name="type"]:checked').map(function(i){return i.value;});
+    if(t.id==="q") state.q=t.value;
+    if(t.id==="price") state.max=Number(t.value);
+    if(t.id==="nocaf") state.nocaf=t.checked;
+    render();
+  });
+  $("#filters").addEventListener("submit",function(e){e.preventDefault();});
+  $("#sort").addEventListener("change",function(){state.sort=this.value;render();});
+  function reset(){state={types:[],q:"",max:3400,nocaf:false,sort:"feat"};sync();render();}
+  $("#reset").addEventListener("click",reset); $("#empty-reset").addEventListener("click",reset);
+  $("#fbtn").addEventListener("click",function(){var o=document.body.classList.toggle("filters-open");this.setAttribute("aria-expanded",String(o));});
+  sync(); render();
+  if(qs.get("focus")==="search") $("#q").focus();
+})();
+</script>
+</body>
+</html>

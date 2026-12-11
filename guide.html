@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brew guide | Tez Patti</title>
+<meta name="description" content="Water temperature, leaf amount and steeping time for every type of tea, with a built-in timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="guide">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>Brew guide</nav>
+  <div class="pagehead"><h1>Brew guide</h1><p>Pick a tea type and a number of cups. We will tell you how much leaf to use, how hot the water should be, and start the timer.</p></div>
+
+  <div class="brewer">
+    <form class="brew-form" id="bf" novalidate>
+      <fieldset><legend>Tea type</legend><div class="opts" id="b-types"></div></fieldset>
+      <div class="field"><label for="cups">Cups (200 ml each)</label>
+        <div class="stepper" role="group" aria-label="Number of cups"><button type="button" id="cm" aria-label="Fewer cups">&minus;</button><output id="cups" aria-live="polite">2</output><button type="button" id="cp" aria-label="More cups">+</button></div></div>
+      <dl class="brew-out" id="bo"></dl>
+      <p class="brew-note" id="bnote"></p>
+    </form>
+    <div class="timer" role="timer" aria-label="Steeping timer">
+      <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#dbe2d6" stroke-width="10"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#b78a3b" stroke-width="10" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg>
+        <div class="ring-txt"><output id="tm" aria-live="off">4:00</output><span id="tstate">Ready</span></div></div>
+      <div class="t-btns"><button class="btn" type="button" id="tgo">Start steeping</button><button class="btn ghost" type="button" id="trs">Reset</button></div>
+      <p class="t-done" id="tdone" role="status" hidden>Time is up. Remove the leaf and pour.</p>
+    </div>
+  </div>
+</div>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Four mistakes that make tea bitter</h2></div></div>
+    <div class="mistakes">
+      <article><h3>Water that is too hot</h3><p>Boiling water scorches green and white tea and pulls out bitter compounds. Let the kettle sit for a few minutes first.</p></article>
+      <article><h3>Steeping by guess</h3><p>Thirty extra seconds is plenty for the cup to turn. Use the timer above until you know the tea.</p></article>
+      <article><h3>Too little room for the leaf</h3><p>Leaf needs space to open. A small ball strainer holds it tight, so use a basket infuser or let the leaf float and strain after.</p></article>
+      <article><h3>Stale tin</h3><p>Tea loses flavour in light, heat and air. Keep the tin closed, away from the stove, and finish it within six months.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight">
+  <div class="wrap narrow">
+    <h2 style="margin-bottom:24px">Common questions</h2>
+    <details class="acc"><summary>Can I brew the same leaf twice?</summary><div class="acc-body">Yes, and with some teas you should. Jasmine, Longjing and Silver Needle improve on the second and third infusion. Add 30 seconds each time. Strong black teas give one good second cup.</div></details>
+    <details class="acc"><summary>What if I do not have a thermometer?</summary><div class="acc-body">Boil the kettle, then wait. About two minutes gets you near 90 &deg;C, four minutes near 80 &deg;C. A glass kettle with a temperature setting makes this easy, but it is not necessary.</div></details>
+    <details class="acc"><summary>How do I make iced tea?</summary><div class="acc-body">Brew it double strength with half the water, then pour over a full glass of ice. Rooibos Lemongrass and Nilgiri Frost both work well.</div></details>
+    <details class="acc"><summary>How much leaf is one teaspoon?</summary><div class="acc-body">It depends on the leaf. A rounded teaspoon of rolled tea is about 3 g, and a teaspoon of fluffy herbal tea is nearer 1.5 g. We list grams on each product page so you can weigh it.</div></details>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$;
+  var cur=BREW[0], cups=2, left=0, total=0, tick=null, running=false;
+  var want=new URLSearchParams(location.search).get("tea");
+  if(want){ var f=BREW.filter(function(b){return b.id===want;})[0]; if(f) cur=f; }
+  $("#b-types").innerHTML=BREW.map(function(b){return '<label><input type="radio" name="bt" value="'+b.id+'"'+(b.id===cur.id?' checked':'')+'><span>'+b.name+'</span></label>';}).join("");
+  function fmtT(s){var m=Math.floor(s/60),r=Math.round(s%60);return m+":"+(r<10?"0":"")+r;}
+  function show(){
+    var grams=Math.round(cur.g*cups*10)/10;
+    $("#bo").innerHTML='<div><dt>Leaf</dt><dd>'+grams+' g</dd></div><div><dt>Water</dt><dd>'+cur.temp+' &deg;C</dd></div><div><dt>Steep</dt><dd>'+cur.min+' min</dd></div><div><dt>Infusions</dt><dd>'+cur.resteep+'</dd></div>';
+    $("#bnote").textContent=cur.note;
+    $("#cups").textContent=cups;
+    if(!running){ total=Math.round(cur.min*60); left=total; paint(); $("#tstate").textContent="Ready"; $("#tdone").hidden=true; $("#tgo").textContent="Start steeping"; }
+  }
+  function paint(){
+    $("#tm").textContent=fmtT(left);
+    $("#arc").setAttribute("stroke-dashoffset",String(553*(1-left/Math.max(total,1))));
+  }
+  function stop(){ clearInterval(tick); running=false; }
+  function go(){
+    if(running){ stop(); $("#tgo").textContent="Resume"; $("#tstate").textContent="Paused"; return; }
+    if(left<=0){ left=total; }
+    running=true; $("#tgo").textContent="Pause"; $("#tstate").textContent="Steeping"; $("#tdone").hidden=true;
+    tick=setInterval(function(){
+      left-=1; paint();
+      if(left<=0){ stop(); $("#tstate").textContent="Done"; $("#tgo").textContent="Start again"; $("#tdone").hidden=false; document.title="Tea is ready | Tez Patti"; }
+    },1000);
+  }
+  $("#bf").addEventListener("change",function(e){ var r=document.querySelector('input[name="bt"]:checked'); cur=BREW.filter(function(b){return b.id===r.value;})[0]; stop(); show(); });
+  $("#cm").addEventListener("click",function(){cups=Math.max(1,cups-1);show();});
+  $("#cp").addEventListener("click",function(){cups=Math.min(12,cups+1);show();});
+  $("#tgo").addEventListener("click",go);
+  $("#trs").addEventListener("click",function(){stop();show();});
+  show();
+})();
+</script>
+</body>
+</html>

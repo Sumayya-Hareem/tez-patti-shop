@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Tez Patti</title>
+<meta name="description" content="Questions about an order, wholesale or a tea. Delivery and returns answered.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="contact">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>Contact</nav>
+  <div class="pagehead"><h1>Contact us</h1><p>Questions about an order, a tea or wholesale. We reply within one working day.</p></div>
+  <div class="contact">
+    <form id="cf" novalidate>
+      <div class="row2"><div class="field"><label for="c-name">Your name</label><input id="c-name" autocomplete="name"><span class="err" role="alert"></span></div>
+      <div class="field"><label for="c-mail">Email</label><input id="c-mail" type="email" autocomplete="email"><span class="err" role="alert"></span></div></div>
+      <div class="field"><label for="c-topic">What is it about?</label><select id="c-topic"><option value="">Choose a topic</option><option>An existing order</option><option>Choosing a tea</option><option>Wholesale or gifting</option><option>Something else</option></select><span class="err" role="alert"></span></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg"></textarea><span class="hint">A few lines is enough. Include your order code if you have one.</span><span class="err" role="alert"></span></div>
+      <button class="btn" type="submit">Send message</button>
+      <p class="ok" id="c-ok" role="status" hidden>Thank you. Your message is ready to send, and in a real shop we would reply within one working day.</p>
+    </form>
+    <aside class="cinfo">
+      <div><h3>Pack room and shop</h3><p>12-B Main Boulevard, Gulberg III<br>Lahore, Pakistan</p></div>
+      <div><h3>Opening hours</h3><p>Monday to Saturday, 10 am to 7 pm<br>Closed on Sundays</p></div>
+      <div><h3>Write or call</h3><p>hello@tezpatti.example<br>+92 300 0000000</p></div>
+    </aside>
+  </div>
+</div>
+
+<section class="sec" id="faq">
+  <div class="wrap narrow">
+    <h2 style="margin-bottom:24px">Delivery and returns</h2>
+    <details class="acc"><summary>How long does delivery take?</summary><div class="acc-body">Orders are packed within two working days. After that, major cities take one to three days and the rest of Pakistan three to five.</div></details>
+    <details class="acc"><summary>What does delivery cost?</summary><div class="acc-body">Rs 250 per order, or free when your order is over Rs 3,000 after any discount.</div></details>
+    <details class="acc"><summary>Can I pay by card?</summary><div class="acc-body">You pay on delivery, in cash or by card. Card on delivery is available in Lahore, Karachi and Islamabad.</div></details>
+    <details class="acc"><summary>What if I do not like a tea?</summary><div class="acc-body">Unopened tins can come back within 14 days. If you have opened a tin and it is not what you expected, write to us and we will make it right.</div></details>
+    <details class="acc"><summary>Do you sell wholesale?</summary><div class="acc-body">Yes, to cafes and offices, from 2 kg per tea. Choose &ldquo;Wholesale or gifting&rdquo; in the form above.</div></details>
+    <details class="acc"><summary>How should I store my tea?</summary><div class="acc-body">In the tin, closed, away from light and the stove. Teas are at their best for six months after opening.</div></details>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$;
+  function bad(el,msg){var f=el.closest(".field");f.classList.add("bad");f.querySelector(".err").textContent=msg;el.setAttribute("aria-invalid","true");}
+  function ok(el){var f=el.closest(".field");f.classList.remove("bad");f.querySelector(".err").textContent="";el.removeAttribute("aria-invalid");}
+  $("#cf").addEventListener("input",function(e){if(e.target.closest(".field"))ok(e.target);});
+  $("#cf").addEventListener("submit",function(e){
+    e.preventDefault(); var first=null;
+    ["c-name","c-mail","c-topic","c-msg"].forEach(function(id){ok($("#"+id));});
+    if($("#c-name").value.trim().length<2){bad($("#c-name"),"Please tell us your name.");first=first||"c-name";}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("#c-mail").value.trim())){bad($("#c-mail"),"Enter an email address we can reply to.");first=first||"c-mail";}
+    if(!$("#c-topic").value){bad($("#c-topic"),"Choose a topic.");first=first||"c-topic";}
+    if($("#c-msg").value.trim().length<10){bad($("#c-msg"),"Write a short message, at least a sentence.");first=first||"c-msg";}
+    if(first){$("#"+first).focus();$("#c-ok").hidden=true;return;}
+    $("#c-ok").hidden=false; this.reset();
+  });
+})();
+</script>
+</body>
+</html>

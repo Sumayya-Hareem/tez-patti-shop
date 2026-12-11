@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your bag | Tez Patti</title>
+<meta name="description" content="Review your tea, add a promo code and check delivery before you pay.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>Bag</nav>
+  <div class="pagehead"><h1>Your bag</h1></div>
+  <div id="cart-root"></div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$, root=$("#cart-root");
+  var promoMsg="";
+  function render(){
+    var t=TP.totals();
+    if(!t.lines.length){
+      root.innerHTML='<div class="empty"><h2>Your bag is empty</h2><p>Browse the shop and add a tea you like.</p><a class="btn" href="shop.html">Shop all teas</a></div>'; return;
+    }
+    var ups=PRODUCTS.filter(function(p){return !t.lines.some(function(l){return l.id===p.id;});}).sort(function(a,b){return (b.badge==="Bestseller")-(a.badge==="Bestseller");}).slice(0,3);
+    root.innerHTML='<div class="cart"><div class="cart-lines" id="lines">'+t.lines.map(function(l){return TP.lineHtml(l);}).join("")+
+      '<div class="up"><h2>Add to your order</h2><div class="up-row">'+ups.map(function(p){return '<a class="pick" href="product.html?id='+p.id+'"><span class="pick-img">'+TP.img(p.photo)+'</span><span><strong>'+TP.esc(p.name)+'</strong><em>From '+TP.fmt(TP.priceOf(p,"100"))+'</em></span></a>';}).join("")+'</div></div></div>'+
+      '<aside class="summary" aria-label="Order summary"><h2>Order summary</h2>'+TP.freeBar(t)+
+      '<form id="pf" class="promo" novalidate><label for="promo">Promo code</label><div class="promo-row"><input id="promo" value="'+TP.esc(TP.promo.get())+'" placeholder="Enter code" autocomplete="off"><button class="btn ghost" type="submit">Apply</button></div><p class="'+(promoMsg.indexOf("applied")>-1?"ok":"err")+'" id="pmsg" role="status">'+promoMsg+'</p></form>'+
+      '<div class="sum-row"><span>Subtotal</span><span>'+TP.fmt(t.sub)+'</span></div>'+
+      (t.disc?'<div class="sum-row"><span>Promo CHAI10</span><span>&minus;'+TP.fmt(t.disc)+'</span></div>':'')+
+      '<div class="sum-row"><span>Delivery</span><span>'+(t.ship?TP.fmt(t.ship):"Free")+'</span></div>'+
+      '<div class="sum-row total"><span>Total</span><span>'+TP.fmt(t.total)+'</span></div>'+
+      '<a class="btn brass block" href="checkout.html">Checkout</a><p class="muted fine-p">Pay when it arrives. Cash on delivery is available everywhere we deliver.</p></aside></div>';
+  }
+  root.addEventListener("click",function(e){
+    var row=e.target.closest(".line"); if(!row) return;
+    var id=row.dataset.id,size=row.dataset.size,q=e.target.closest("[data-q]");
+    if(q){var cur=TP.bag.items().filter(function(l){return l.id===id&&l.size===size;})[0];TP.bag.setQty(id,size,Math.min(20,(cur?cur.qty:1)+Number(q.dataset.q)));}
+    if(e.target.closest("[data-rm]")) TP.bag.remove(id,size);
+  });
+  root.addEventListener("submit",function(e){
+    if(e.target.id!=="pf") return; e.preventDefault();
+    var v=$("#promo").value.trim();
+    if(!v){promoMsg="";TP.promo.set("");return;}
+    if(TP.promo.valid(v)){promoMsg="Code applied. 10% off your tea.";TP.promo.set("CHAI10");}
+    else{promoMsg="That code is not valid. Try CHAI10.";TP.promo.set("");}
+  });
+  document.addEventListener("bag:change",render);
+  render();
+})();
+</script>
+</body>
+</html>

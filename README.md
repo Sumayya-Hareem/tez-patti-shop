@@ -1,35 +1,49 @@
 # Tez Patti
 
-A demo online shop for a fictional loose-leaf tea brand. Plain HTML, CSS and JavaScript in one file, no build step and no libraries.
+A multi-page online tea shop built with plain HTML, CSS and JavaScript. There is no build step, no framework and no backend. Open `index.html` through any static web server (for example `python3 -m http.server`) and it works.
 
-Nothing is shipped or charged. The brand, products and prices are made up, and the checkout has no card fields.
+The brand, products and prices are made up. It is a portfolio project, so no orders are taken and nothing is charged. Orders placed at checkout are only saved in your own browser so that the tracking page has something to show.
 
-## What it does
+## Pages
 
-- Hero where you pick a tea and the tin on the right changes colour and label.
-- A shelf of 12 products: 8 teas and 4 pieces of gear.
-- Filter by type, search, a maximum price slider and sorting.
-- Quick view with tin sizes (100 g, 250 g, 500 g) and quantity.
-- Cart drawer with a promo code (`CHAI10` gives 10% off) and a free-delivery progress bar (free over Rs 3,000, otherwise Rs 250).
-- Checkout form with inline validation (name, Pakistani mobile number, city, address) and a demo confirmation with an order code.
-- The cart is kept in `localStorage`, so it survives a reload.
+| Page | What it does |
+|---|---|
+| `index.html` | Home: hero, shop by type, best sellers, a two-question "find your tea" picker, brewing basics, estates and a newsletter form |
+| `shop.html` | Product listing with search, type filters, price slider, caffeine-free filter and sorting. Filters are kept in the URL, so a filtered view can be shared |
+| `product.html?id=...` | Product page: photo gallery, size and quantity, tasting notes, brew details and related products |
+| `guide.html` | Brew guide with a leaf and water calculator and a working steeping timer |
+| `estates.html` | The four regions behind the teas, with a harvest calendar |
+| `cart.html` | Bag with quantity controls, a free-delivery progress bar and a promo code (`CHAI10`) |
+| `checkout.html` | Delivery details with inline validation, cash or card on delivery, and an order confirmation |
+| `track.html` | Order tracking. Use order code `TP-10001` for an example, or track an order you placed |
+| `contact.html` | Contact form with validation, opening hours and delivery questions |
 
-## How to run it
+## How it is organised
 
-Open `index.html` in a browser. To serve it locally: `python3 -m http.server`.
+```
+assets/css/site.css     shared design: colours, type, buttons, forms, cards, drawer
+assets/css/pages.css    styles that belong to one page
+assets/js/data.js       products, categories, estates and brewing data
+assets/js/photos.js     list of photos (Pexels id and alt text for each)
+assets/js/site.js       header, footer, bag, bag drawer, toast and helpers used by every page
+assets/img/             photographs
+tools/                  fetch_photos.py, make_credits.py
+```
 
-## How the code is organised
+- Each page is its own HTML file with a small script at the bottom. The header and footer are written once in `site.js` so they stay in step.
+- The bag is stored in `localStorage` under `tp-bag-v2`, so it carries across pages. Every total is worked out in one function, `TP.totals()`, so the drawer, the bag page and checkout cannot disagree.
+- A single function, `TP.priceOf()`, prices every item at any size.
+- Photos are listed once in `photos.js`. `tools/fetch_photos.py` downloads them into `assets/img/`, and `tools/make_credits.py` writes `CREDITS.md` from the same list.
 
-Everything lives in `index.html`, in this order:
+## Design notes
 
-1. **CSS variables** at the top hold the palette (pistachio page, milk white, plum ink, saffron button).
-2. **Catalogue**: the `P` array holds every product. Tea prices are for 250 g. `SIZES` holds the multipliers for 100 g and 500 g, and `priceOf()` turns a base price and a size into a price.
-3. **Product art**: `tin()` and `gear()` return SVG strings. Colours come from each product, so there are no image files.
-4. **Cart state**: `cart` is a list of `{ id, size, qty }`. `totals()` works out the subtotal, promo, delivery and total in one place, and every screen reads from it.
-5. **Hero, shelf, quick view, drawer, checkout**: each is a small render function that rebuilds its own HTML from the state.
+- Colour: forest green and white, with brass for actions. Headings are Jost and text is Nunito Sans.
+- Photos lead each section. If a photo file is missing, the tinted box behind it stays so the layout never collapses.
+- Forms validate on submit, put the message next to the field, move focus to the first problem and clear the message as you type.
+- Keyboard and screen reader basics are covered: a skip link, visible focus, labelled controls, live regions for the bag count, toast and timer.
 
 ## Questions to be ready for
 
-- *Why is the price calculated in one function?* So the shelf, the quick view, the cart and the checkout can never disagree.
-- *How does the free-delivery bar work?* It compares the total after the promo with 3,000. A promo can push an order back under the line, and the bar shows that.
-- *Where would a real backend go?* Replace `P` with a fetch from a products API, and send `cart` plus the form values to an orders endpoint in the checkout submit handler.
+- *Why no framework?* The pages are mostly content, and a framework would add a build step for little gain. The few interactive parts are small enough to read in one sitting.
+- *How would this go live?* Replace `data.js` with a products API, send the checkout form to an orders endpoint, and keep the rest as it is.
+- *Why is the order tracking time-based?* There is no backend, so the status moves forward each minute purely to show how the page would look.

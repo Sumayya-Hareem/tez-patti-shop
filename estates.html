@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our estates | Tez Patti</title>
+<meta name="description" content="The four regions and small gardens behind every Tez Patti tea.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="estates">
+<div id="site-header"></div>
+<main id="main">
+<section class="est-hero">
+  <img src="assets/img/picker.jpg" alt="A farmer working among the rows of a tea plantation" fetchpriority="high">
+  <div class="wrap"><div class="est-hero-copy"><p class="kicker">Our estates</p><h1>Small gardens, the same buyer every year</h1><p class="lead">We do not buy from auctions. Every tea comes from a garden we have visited, in a lot small enough that we can name the harvest.</p></div></div>
+</section>
+
+<div id="list"></div>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>The harvest calendar</h2><p>When each tea is picked, and when you can expect it in our tins.</p></div></div>
+    <div class="cal-wrap"><table class="cal">
+      <caption class="sr">Harvest months by tea</caption>
+      <thead><tr><th scope="col">Tea</th><th scope="col">Picked</th><th scope="col">In tins from</th><th scope="col">Best drunk by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Longjing Spring</th><td>Late March to April</td><td>May</td><td>November</td></tr>
+        <tr><th scope="row">Kangra Green</th><td>April</td><td>May</td><td>January</td></tr>
+        <tr><th scope="row">Assam Breakfast</th><td>May to June</td><td>July</td><td>June next year</td></tr>
+        <tr><th scope="row">Nilgiri Frost</th><td>December to February</td><td>March</td><td>September</td></tr>
+        <tr><th scope="row">Jasmine Pearls</th><td>April, scented in summer</td><td>August</td><td>March next year</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="sec band">
+  <div class="wrap two">
+    <div><h2>Fair buying, in plain terms</h2></div>
+    <div class="fair">
+      <p>We pay the garden's asking price for each lot and agree it before the harvest, not after. We pay on delivery of the leaf, not on sale of the tea.</p>
+      <p>We keep our lots small on purpose. It means a tea can sell out, and that is fine.</p>
+      <p><a class="btn light" href="shop.html">Shop the teas</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  document.getElementById("list").innerHTML=ESTATES.map(function(e,i){
+    var ps=e.buy.map(TP.byId);
+    return '<section class="sec estate'+(i%2?' flip':'')+'" id="'+e.id+'"><div class="wrap est-in"><div class="est-photo">'+TP.img(e.photo)+'</div><div class="est-copy"><p class="ptype">'+e.place+'</p><h2>'+e.name+'</h2><p>'+TP.esc(e.text)+'</p>'+
+      '<ul class="specs"><li><span>Altitude</span><strong>'+e.alt.replace("Altitude ","")+'</strong></li><li><span>Harvest</span><strong>'+e.flush+'</strong></li></ul>'+
+      '<p class="from">Teas from here</p><div class="from-list">'+ps.map(function(p){return '<a href="product.html?id='+p.id+'" class="pick"><span class="pick-img">'+TP.img(p.photo)+'</span><span><strong>'+TP.esc(p.name)+'</strong><em>From '+TP.fmt(TP.priceOf(p,"100"))+'</em></span></a>';}).join("")+'</div></div></div></section>';
+  }).join("");
+})();
+</script>
+</body>
+</html>

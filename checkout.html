@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | Tez Patti</title>
+<meta name="description" content="Enter your delivery details and place your order. Cash on delivery.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="checkout">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="cart.html">Bag</a><span aria-hidden="true">/</span>Checkout</nav>
+  <div class="pagehead"><h1>Checkout</h1></div>
+  <div id="co-root"></div>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$, root=$("#co-root");
+  var CITIES=["Lahore","Karachi","Islamabad","Rawalpindi","Faisalabad","Multan","Peshawar","Quetta","Sialkot","Gujranwala","Hyderabad","Other"];
+  function summaryHtml(t){
+    return '<aside class="summary" aria-label="Order summary"><h2>Your order</h2><div class="mini">'+t.lines.map(function(l){
+      return '<div class="mini-line"><span class="mini-img">'+TP.img(l.p.photo)+'<b>'+l.qty+'</b></span><span><strong>'+TP.esc(l.p.name)+'</strong><small>'+(TP.sizeLabel(l)||"1 piece")+'</small></span><span>'+TP.fmt(l.total)+'</span></div>';}).join("")+'</div>'+
+      '<div class="sum-row"><span>Subtotal</span><span>'+TP.fmt(t.sub)+'</span></div>'+(t.disc?'<div class="sum-row"><span>Promo CHAI10</span><span>&minus;'+TP.fmt(t.disc)+'</span></div>':'')+
+      '<div class="sum-row"><span>Delivery</span><span>'+(t.ship?TP.fmt(t.ship):"Free")+'</span></div><div class="sum-row total"><span>Total</span><span>'+TP.fmt(t.total)+'</span></div><p class="muted fine-p">You pay when the order arrives.</p></aside>';
+  }
+  function form(t){
+    root.innerHTML='<div class="cart"><form id="cf" novalidate class="co-form">'+
+      '<section><h2>1. Contact</h2><div class="row2"><div class="field"><label for="name">Full name</label><input id="name" autocomplete="name"><span class="err" role="alert"></span></div>'+
+      '<div class="field"><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567"><span class="err" role="alert"></span></div></div>'+
+      '<div class="field"><label for="email">Email <span class="muted">(optional, for the receipt)</span></label><input id="email" type="email" autocomplete="email"><span class="err" role="alert"></span></div></section>'+
+      '<section><h2>2. Delivery</h2><div class="field"><label for="addr">Street address</label><input id="addr" autocomplete="street-address" placeholder="House, street, area"><span class="err" role="alert"></span></div>'+
+      '<div class="row2"><div class="field"><label for="city">City</label><select id="city"><option value="">Choose a city</option>'+CITIES.map(function(c){return '<option>'+c+'</option>';}).join("")+'</select><span class="err" role="alert"></span></div>'+
+      '<div class="field"><label for="note">Note for the courier <span class="muted">(optional)</span></label><input id="note"></div></div></section>'+
+      '<section><h2>3. Payment</h2><div class="pay"><label><input type="radio" name="pay" value="cod" checked><span><strong>Cash on delivery</strong><small>Pay the courier in cash when your tea arrives.</small></span></label>'+
+      '<label><input type="radio" name="pay" value="card"><span><strong>Card on delivery</strong><small>The courier brings a card machine. Available in Lahore, Karachi and Islamabad.</small></span></label></div></section>'+
+      '<button class="btn brass" type="submit">Place order, '+TP.fmt(t.total)+'</button><p class="muted fine-p" style="margin-top:12px">This is a portfolio project. Placing an order only saves it in your browser so you can try the order tracking page.</p></form>'+summaryHtml(t)+'</div>';
+  }
+  function show(el,msg){ var f=el.closest(".field"); f.classList.add("bad"); f.querySelector(".err").textContent=msg; el.setAttribute("aria-invalid","true"); }
+  function clear(el){ var f=el.closest(".field"); f.classList.remove("bad"); f.querySelector(".err").textContent=""; el.removeAttribute("aria-invalid"); }
+  function validate(){
+    var bad=[];
+    ["name","phone","email","addr","city"].forEach(function(id){clear($("#"+id));});
+    var n=$("#name").value.trim(), ph=$("#phone").value, em=$("#email").value.trim(), ad=$("#addr").value.trim(), ci=$("#city").value;
+    if(n.length<3) { show($("#name"),"Enter your full name."); bad.push("name"); }
+    if(!TP.normPhone(ph)) { show($("#phone"),"Enter a Pakistani mobile number, like 0300 1234567."); bad.push("phone"); }
+    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { show($("#email"),"That email does not look right."); bad.push("email"); }
+    if(ad.length<8) { show($("#addr"),"Enter the full street address so the courier can find you."); bad.push("addr"); }
+    if(!ci) { show($("#city"),"Choose your city."); bad.push("city"); }
+    return bad;
+  }
+  function done(o){
+    root.innerHTML='<div class="done"><div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Thank you, '+TP.esc(o.name.split(" ")[0])+'. Your order is placed.</h2>'+
+      '<p>Your order code is <strong class="code">'+o.code+'</strong>. Keep it to track your tea.</p>'+
+      '<div class="done-card"><div><span class="muted">Delivering to</span><p>'+TP.esc(o.addr)+', '+TP.esc(o.city)+'</p></div><div><span class="muted">Pay</span><p>'+TP.fmt(o.total)+' '+(o.pay==="cod"?"in cash":"by card")+' on delivery</p></div><div><span class="muted">Estimated delivery</span><p>'+o.eta+'</p></div></div>'+
+      '<ul class="done-items">'+o.items.map(function(i){return '<li><span>'+i.qty+' &times; '+TP.esc(i.name)+(i.size?' ('+i.size+')':'')+'</span><span>'+TP.fmt(i.total)+'</span></li>';}).join("")+'</ul>'+
+      '<div class="hero-cta"><a class="btn" href="track.html?code='+o.code+'">Track this order</a><a class="btn ghost" href="shop.html">Keep shopping</a></div></div>';
+    window.scrollTo(0,0);
+  }
+  function eta(){ var d=new Date(); var add=3, c=0; while(c<add){d.setDate(d.getDate()+1); if(d.getDay()!==0) c++;} return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}); }
+  var t=TP.totals();
+  if(!t.lines.length){ root.innerHTML='<div class="empty"><h2>There is nothing to check out</h2><p>Add a tea to your bag first.</p><a class="btn" href="shop.html">Shop all teas</a></div>'; return; }
+  form(t);
+  root.addEventListener("input",function(e){ if(e.target.closest(".field")) clear(e.target); });
+  root.addEventListener("submit",function(e){
+    e.preventDefault();
+    var bad=validate();
+    if(bad.length){ $("#"+bad[0]).focus(); return; }
+    var t=TP.totals();
+    var code="TP-"+String(Math.floor(10000+Math.random()*89999));
+    var o={ code:code, placed:Date.now(), name:$("#name").value.trim(), phone:TP.normPhone($("#phone").value), addr:$("#addr").value.trim(), city:$("#city").value,
+      pay:document.querySelector('input[name="pay"]:checked').value, total:t.total, eta:eta(),
+      items:t.lines.map(function(l){return {name:l.p.name,size:TP.sizeLabel(l),qty:l.qty,total:l.total};}) };
+    try{ var all=JSON.parse(localStorage.getItem("tp-orders")||"[]"); all.push(o); localStorage.setItem("tp-orders",JSON.stringify(all)); }catch(err){}
+    TP.bag.clear(); TP.promo.set("");
+    done(o);
+  });
+})();
+</script>
+</body>
+</html>

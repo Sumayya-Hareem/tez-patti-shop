@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track an order | Tez Patti</title>
+<meta name="description" content="Enter your order code and mobile number to see where your tea is.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="track">
+<div id="site-header"></div>
+<main id="main">
+<div class="wrap narrow">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span>Track an order</nav>
+  <div class="pagehead"><h1>Track an order</h1><p>Enter the order code from your confirmation and the mobile number you gave at checkout. To see an example, use code TP-10001 with any mobile number.</p></div>
+  <form id="tf" novalidate class="track-form">
+    <div class="row2"><div class="field"><label for="tcode">Order code</label><input id="tcode" placeholder="TP-12345" autocomplete="off"><span class="err" role="alert"></span></div>
+    <div class="field"><label for="tphone">Mobile number</label><input id="tphone" type="tel" placeholder="0300 1234567"><span class="err" role="alert"></span></div></div>
+    <button class="btn" type="submit">Track order</button>
+  </form>
+  <div id="tres" aria-live="polite"></div>
+  <p class="muted fine-p" style="margin:34px 0 60px">This page only knows about orders placed in this browser, plus the example above. Status moves forward every minute so you can see how tracking looks.</p>
+</div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function(){
+  var $=TP.$;
+  var STAGES=[["Order placed","We have your order."],["Packed","Your tea is weighed, sealed and boxed."],["Handed to courier","On its way from our Lahore pack room."],["Out for delivery","The rider is in your area today."],["Delivered","Enjoy your tea."]];
+  function find(code,phone){
+    code=code.trim().toUpperCase();
+    if(code==="TP-10001") return {code:code,placed:Date.now()-1000*60*60*50,city:"Lahore",total:3060,items:[{name:"Karak Chai Blend",size:"500 g",qty:2,total:3060}],sample:true};
+    try{ var all=JSON.parse(localStorage.getItem("tp-orders")||"[]"); return all.filter(function(o){return o.code===code&&o.phone===phone;})[0]||null; }catch(e){return null;}
+  }
+  function paint(o){
+    var mins=Math.floor((Date.now()-o.placed)/60000), stage=Math.min(STAGES.length-1,mins);
+    $("#tres").innerHTML='<div class="track-card"><div class="track-head"><div><span class="muted">Order</span><h2>'+o.code+'</h2></div><div><span class="muted">Status</span><h2>'+STAGES[stage][0]+'</h2></div></div>'+
+      '<ol class="tl">'+STAGES.map(function(s,i){return '<li class="'+(i<stage?"done":i===stage?"now":"")+'"><strong>'+s[0]+'</strong><span>'+s[1]+'</span></li>';}).join("")+'</ol>'+
+      '<ul class="done-items">'+o.items.map(function(i){return '<li><span>'+i.qty+' &times; '+TP.esc(i.name)+(i.size?' ('+i.size+')':'')+'</span><span>'+TP.fmt(i.total)+'</span></li>';}).join("")+'</ul></div>';
+  }
+  var timer;
+  $("#tf").addEventListener("submit",function(e){
+    e.preventDefault();
+    var c=$("#tcode"), p=$("#tphone"); [c,p].forEach(function(el){var f=el.closest(".field");f.classList.remove("bad");f.querySelector(".err").textContent="";});
+    var code=c.value, ph=TP.normPhone(p.value);
+    if(!/^TP-\d{5}$/i.test(code.trim())){ var f=c.closest(".field"); f.classList.add("bad"); f.querySelector(".err").textContent="Order codes look like TP-12345."; c.focus(); return; }
+    if(!ph){ var f2=p.closest(".field"); f2.classList.add("bad"); f2.querySelector(".err").textContent="Enter the mobile number from your order."; p.focus(); return; }
+    var o=find(code,ph);
+    clearInterval(timer);
+    if(!o){ $("#tres").innerHTML='<div class="track-card"><h2>We could not find that order</h2><p class="muted">Check the code and mobile number. Orders are only stored in the browser you used to place them.</p></div>'; return; }
+    paint(o); timer=setInterval(function(){paint(o);},15000);
+  });
+  var pre=new URLSearchParams(location.search).get("code"); if(pre) $("#tcode").value=pre;
+})();
+</script>
+</body>
+</html>
